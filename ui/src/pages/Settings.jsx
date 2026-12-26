@@ -125,7 +125,7 @@ export default function Settings() {
         <img src="/logo.svg" alt="" />
         <div style={{ flex: 1 }}>
           <h3 className="metal" style={{ fontSize: 18 }}>Rayo Ultimate {prefs.version}</h3>
-          <p className="sub">{t('Basado en Bear Performance de Saayk (MIT)', 'Based on Bear Performance by Saayk (MIT)')}</p>
+          <p className="sub">{t('De Lxyf · basado en Bear Performance de Saayk (MIT)', 'By Lxyf · based on Bear Performance by Saayk (MIT)')}</p>
           <p className="sub">{t('Software libre bajo licencia MIT. Sin cuentas, sin publicidad de terceros y sin telemetría.', 'Free software under the MIT license. No accounts, no third-party ads and no telemetry.')}</p>
         </div>
         <div className="row">

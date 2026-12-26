@@ -209,7 +209,8 @@ function App() {
           <span className={'dot' + (prefs.boost ? ' on' : '')} />
           <span>{prefs.boost ? t('Game Boost activo', 'Game Boost on') : t('Game Boost apagado', 'Game Boost off')}</span>
           <span className="grow" />
-          <span><b>Rayo Ultimate</b> v{prefs.version} · {t('basado en Bear Performance de Saayk', 'based on Bear Performance by Saayk')}</span>
+          <span><b>Rayo Ultimate</b> v{prefs.version} · de <b>Lxyf</b> · {t('basado en Bear Performance de Saayk', 'based on Bear Performance by Saayk')}</span>
+          <button className="link discord" title="lxyf._46405" onClick={() => openLink('discord')}><Icon name="discord" />{t('Soporte aquí', 'Support here')}</button>
         </footer>
         {welcome && <Welcome onClose={() => setWelcome(false)} />}
       </div>

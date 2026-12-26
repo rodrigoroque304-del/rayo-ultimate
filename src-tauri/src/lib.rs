@@ -42,6 +42,7 @@ use tauri_plugin_notification::NotificationExt;
 const TASK: &str = "Rayo Ultimate";
 const OLD_TASKS: &[&str] = &[];
 const LINKS: &[(&str, &str)] = &[
+    ("discord", "https://discord.com/users/1286848261868752897"),
     ("github", "https://github.com/Saayk/bear-performance"),
     ("releases", "https://github.com/Saayk/bear-performance/releases"),
 ];
