@@ -9,6 +9,7 @@ mod boost;
 mod catalog;
 mod cleaner;
 mod crosshair;
+mod license;
 mod engine;
 mod explain;
 mod fps;
@@ -1198,6 +1199,40 @@ fn hotkey_loop(a: App) {
     });
 }
 
+fn pc_code() -> String {
+    let id = sys::reg::get("HKLM\\SOFTWARE\\Microsoft\\Cryptography", "MachineGuid").ok();
+    license::code_from(id.as_ref().and_then(|v| v["value"].as_str()).unwrap_or("unknown"))
+}
+
+fn license_file() -> std::path::PathBuf {
+    std::path::PathBuf::from(std::env::var("APPDATA").unwrap_or_default()).join("com.rayoultimate.app").join("license.txt")
+}
+
+fn today() -> u32 {
+    store::now_iso()[..10].replace('-', "").parse().unwrap_or(u32::MAX)
+}
+
+fn activated() -> bool {
+    std::fs::read_to_string(license_file()).is_ok_and(|key| license::valid(license::PUBLIC_KEY, &key, &pc_code(), today()))
+}
+
+#[tauri::command]
+fn license_status() -> Value {
+    json!({ "active": activated(), "code": pc_code() })
+}
+
+#[tauri::command]
+fn activate(key: String) -> Res<()> {
+    if !license::valid(license::PUBLIC_KEY, &key, &pc_code(), today()) {
+        return Err("invalid-key".into());
+    }
+    let file = license_file();
+    if let Some(dir) = file.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(file, key.trim()).map_err(|e| e.to_string())
+}
+
 pub fn run() {
     let args: Vec<String> = std::env::args().collect();
     let has = |flag: &str| args.iter().any(|a| a == flag);
@@ -1253,6 +1288,13 @@ pub fn run() {
                 updating: Arc::new(AtomicBool::new(false)),
                 effects: Arc::new(AtomicBool::new(effects && native::windows_build() >= 22000)),
             };
+            if !activated() {
+                let mut off = state.prefs();
+                off["boost"] = json!(false);
+                off["crosshair"] = json!(false);
+                off["crosshairSlots"] = json!([]);
+                let _ = store::save_preferences(&state.db, &off);
+            }
             let prefs = state.prefs();
             build_tray(&handle, &prefs)?;
             app.manage(state.clone());
@@ -1286,13 +1328,23 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler({
+            let handler: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![license_status, activate, 
             preferences, save_preferences, snapshot, hardware, processes, drivers, device_issues, export_report,
             tweaks, apply_tweaks, restore_tweak, restore_all, clean_scan, clean, startup_list, startup_toggle,
             gateway, dns_benchmark, dns_apply, memory, purge_standby, games_list, add_game, detect_games,
             optimize_game, optimize_all_games, quick_play, crosshair_config, restore_game, remove_game, check_update, install_update,
             update_status, open_link, fps_live, fps_measure, fps_compare, fps_history, fps_clear, relaunch_admin, quit_app, shutdown_app, add_game_folder, add_game_paths, running_apps, analyze_pc, pc_profile, profiles_list, apply_profile, restore_profile, open_source
-        ])
+        ]);
+            move |invoke: tauri::ipc::Invoke| {
+                let open = matches!(invoke.message.command(), "license_status" | "activate" | "preferences");
+                if !open && !activated() {
+                    invoke.resolver.reject("not-activated");
+                    return true;
+                }
+                handler(invoke)
+            }
+        })
         .build(tauri::generate_context!())
         .expect("Rayo Ultimate failed to start")
         .run(|handle, event| {

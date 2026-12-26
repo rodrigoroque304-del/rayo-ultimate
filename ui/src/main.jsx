@@ -210,8 +210,6 @@ function App() {
           <span>{prefs.boost ? t('Game Boost activo', 'Game Boost on') : t('Game Boost apagado', 'Game Boost off')}</span>
           <span className="grow" />
           <span><b>Rayo Ultimate</b> v{prefs.version} · {t('basado en Bear Performance de Saayk', 'based on Bear Performance by Saayk')}</span>
-          <button className="link heart" onClick={() => openLink('github')}><Icon name="heart" />{t('Apoyar', 'Support')}</button>
-          <button className="link discord" onClick={() => openLink('discord')}><Icon name="discord" />Discord</button>
         </footer>
         {welcome && <Welcome onClose={() => setWelcome(false)} />}
       </div>
@@ -219,8 +217,10 @@ function App() {
   )
 }
 
+import Gate from './Gate.jsx'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ToastHost><App /></ToastHost>
+    <ToastHost><Gate><App /></Gate></ToastHost>
   </StrictMode>
 )
