@@ -34,13 +34,13 @@ pub struct Profile {
     pub advice: &'static [Advice],
 }
 
-const BASE: &[&str] = &["power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps"];
+const BASE: &[&str] = &["power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off"];
 const COMPETITIVE: &[&str] = &[
-    "power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "mmcss-games", "nagle",
+    "power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off", "mmcss-games", "nagle",
     "nic-power", "timer-resolution", "core-parking", "usb-pcie", "telemetry", "widgets-off",
 ];
-const LIGHT: &[&str] = &["game-mode", "game-dvr", "windowed-flip", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "widgets-off"];
-const CPU_BOUND: &[&str] = &["power-plan", "game-mode", "game-dvr", "windowed-flip", "foreground-boost", "mmcss-games", "timer-resolution", "core-parking", "usb-pcie", "background-apps", "widgets-off", "network-throttling"];
+const LIGHT: &[&str] = &["game-mode", "game-dvr", "windowed-flip", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off", "widgets-off"];
+const CPU_BOUND: &[&str] = &["power-plan", "game-mode", "game-dvr", "windowed-flip", "foreground-boost", "mmcss-games", "timer-resolution", "core-parking", "usb-pcie", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off", "widgets-off", "network-throttling"];
 const GAME_OPTIONAL: &[&str] = &["hags", "fullscreen-dvr-policy", "qos-games", "mpo-off"];
 
 pub const PROFILES: &[Profile] = &[
@@ -62,7 +62,7 @@ pub const PROFILES: &[Profile] = &[
         es: "Para PC modestos o con poca RAM: todo lo competitivo más quitar efectos visuales, servicios de segundo plano, Superfetch y Edge precargado. Más FPS a costa de un Windows más simple.",
         en: "For modest or low-RAM PCs: everything in Competitive plus visual effects, background services, Superfetch and Edge preloading off. More FPS at the cost of a plainer Windows.",
         tweaks: &[
-            "power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "mmcss-games", "nagle",
+            "power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off", "mmcss-games", "nagle",
             "nic-power", "timer-resolution", "core-parking", "usb-pcie", "telemetry", "widgets-off", "visual-effects", "transparency-off", "edge-background-off", "sysmain", "search-indexer", "power-throttling",
         ],
         optional: &["memory-integrity-off", "search-indexer-off", "xbox-services", "hags", "mpo-off"], exes: &[], advice: &[],
@@ -71,7 +71,7 @@ pub const PROFILES: &[Profile] = &[
         id: "portatil", kind: "general", name: "Portátil / Laptop",
         es: "Para portátiles: plan «Alto rendimiento» (no «Máximo»), núcleos, USB y PCIe solo con el cargador puesto, y sin tocar el estrangulamiento de energía ni el temporizador, para no gastar batería ni calentar de más. Juega enchufado.",
         en: "For laptops: \"High performance\" plan (not \"Ultimate\"), cores, USB and PCIe only when plugged in, and power throttling and the timer left alone, so battery and heat are not wasted. Play plugged in.",
-        tweaks: &["power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "core-parking", "usb-pcie", "widgets-off", "edge-background-off"],
+        tweaks: &["power-plan", "game-mode", "game-dvr", "windowed-flip", "mouse-precision", "foreground-boost", "network-throttling", "delivery-optimization", "background-apps", "sticky-keys-off", "suggested-apps-off", "bing-search-off", "core-parking", "usb-pcie", "widgets-off", "edge-background-off"],
         optional: &["nic-power", "visual-effects", "transparency-off", "mmcss-games"], exes: &[], advice: &[],
     },
     // ---------------------------------------------------------------- games

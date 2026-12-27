@@ -111,6 +111,7 @@ export default function Crosshair() {
         {slots.map((s, i) => (
           <div className="settings-row" key={i}>
             <Reticle cfg={fromPrefs({ ...draft, ...s.look })} box={56} />
+            {LOOK.every((k) => s.look[k] === draft[k]) && <b>{t('En uso', 'In use')}</b>}
             <button className="btn" onClick={() => setListening(i)}>{listening === i ? t('Pulsa una tecla…', 'Press a key…') : `${t('Tecla', 'Key')}: ${keyName(s.key)}`}</button>
             <select aria-label={t('Forma', 'Shape')} value={s.look.crosshairStyle} onChange={(e) => edit(i, { crosshairStyle: e.target.value })}>
               {RETICLES.map((r) => <option key={r.id} value={r.id}>{t(r.es, r.en)}</option>)}

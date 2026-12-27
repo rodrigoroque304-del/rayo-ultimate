@@ -13,9 +13,10 @@ function Overlay() {
   useEffect(() => {
     invoke('crosshair_config').then(setCfg).catch(() => undefined)
     const off = listen('crosshair', (e) => setCfg(e.payload))
+    const poll = setInterval(() => invoke('crosshair_config').then(setCfg).catch(() => undefined), 200)
     const zoom = () => setDpr(window.devicePixelRatio || 1)
     window.addEventListener('resize', zoom)
-    return () => { off.then((f) => f()); window.removeEventListener('resize', zoom) }
+    return () => { clearInterval(poll); off.then((f) => f()); window.removeEventListener('resize', zoom) }
   }, [])
   if (!cfg?.on) return null
   // The window is 200 physical pixels square; draw in physical pixels whatever the Windows scale.

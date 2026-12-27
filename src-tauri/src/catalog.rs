@@ -35,6 +35,24 @@ pub fn tweaks() -> Vec<Tweak> {
             ops: vec![json!({"kind":"plan"})],
         },
         Tweak {
+            id: "sticky-keys-off", group: "system", risk: "safe", recommended: true, reboot: "none",
+            es: ["Sin avisos de teclas especiales", "Evita la ventana de Sticky Keys y los atajos de accesibilidad que interrumpen la partida al pulsar Shift varias veces. No sube FPS. Si usas estas funciones, no lo apliques."],
+            en: ["No sticky keys pop-ups", "Stops the accessibility shortcuts that interrupt a match. No FPS gain. Skip it if you use those features."],
+            ops: vec![json!({"kind":"reg","key":"HKCU\\Control Panel\\Accessibility\\StickyKeys","name":"Flags","type":"sz","value":"506"}), json!({"kind":"reg","key":"HKCU\\Control Panel\\Accessibility\\ToggleKeys","name":"Flags","type":"sz","value":"58"}), json!({"kind":"reg","key":"HKCU\\Control Panel\\Accessibility\\Keyboard Response","name":"Flags","type":"sz","value":"122"})],
+        },
+        Tweak {
+            id: "suggested-apps-off", group: "system", risk: "safe", recommended: true, reboot: "none",
+            es: ["Sin apps ni sugerencias automáticas", "Impide que Windows instale apps promocionadas y muestre sugerencias. Menos actividad de fondo; la mejora en FPS es mínima."],
+            en: ["No suggested apps", "Stops Windows installing promoted apps and showing suggestions. Less background activity; little FPS effect."],
+            ops: vec![json!({"kind":"reg","key":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager","name":"SilentInstalledAppsEnabled","type":"dword","value":0}), json!({"kind":"reg","key":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager","name":"SystemPaneSuggestionsEnabled","type":"dword","value":0}), json!({"kind":"reg","key":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager","name":"SoftLandingEnabled","type":"dword","value":0}), json!({"kind":"reg","key":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager","name":"SubscribedContent-338389Enabled","type":"dword","value":0})],
+        },
+        Tweak {
+            id: "bing-search-off", group: "system", risk: "safe", recommended: true, reboot: "none",
+            es: ["Sin búsqueda web en el menú Inicio", "El menú Inicio busca solo en tu PC. Menos consumo al buscar; no sube FPS."],
+            en: ["No web search in Start", "Start searches only this PC. Lighter searches; no FPS gain."],
+            ops: vec![json!({"kind":"reg","key":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search","name":"BingSearchEnabled","type":"dword","value":0})],
+        },
+        Tweak {
             id: "game-mode", group: "system", risk: "safe", recommended: true, reboot: "none",
             es: ["Modo Juego de Windows", "Windows da prioridad al juego en primer plano y pausa actualizaciones y tareas de mantenimiento mientras juegas."],
             en: ["Windows Game Mode", "Windows prioritizes the foreground game and holds updates and maintenance while you play."],

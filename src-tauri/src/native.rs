@@ -651,7 +651,8 @@ extern "system" {
     fn GetAsyncKeyState(key: i32) -> i16;
 }
 
-/// Is this key held right now? Only asked about the keys bound to a crosshair.
-pub fn key_down(key: i32) -> bool {
-    unsafe { GetAsyncKeyState(key) as u16 & 0x8000 != 0 }
+/// (held right now, pressed since the last call). Only asked about keys bound to a crosshair.
+pub fn key_state(key: i32) -> (bool, bool) {
+    let state = unsafe { GetAsyncKeyState(key) } as u16;
+    (state & 0x8000 != 0, state & 1 != 0)
 }

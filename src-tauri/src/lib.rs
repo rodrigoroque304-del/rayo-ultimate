@@ -1169,7 +1169,7 @@ fn hotkey_loop(a: App) {
         loop {
             std::thread::sleep(Duration::from_millis(15));
             ticks += 1;
-            if ticks >= 30 {
+            if ticks >= 10 {
                 ticks = 0;
                 prefs = a.prefs();
             }
@@ -1179,8 +1179,8 @@ fn hotkey_loop(a: App) {
                 if key == 0 || key > 255 {
                     continue;
                 }
-                let down = native::key_down(key as i32);
-                let pressed = down && !held[key];
+                let (down, tapped) = native::key_state(key as i32);
+                let pressed = !held[key] && (down || tapped);
                 held[key] = down;
                 let Some(look) = slot["look"].as_object().filter(|_| pressed) else { continue };
                 let mut next = a.prefs();
@@ -1190,9 +1190,10 @@ fn hotkey_loop(a: App) {
                     }
                 }
                 next["crosshair"] = json!(true);
+                // Draw it first: the switch must not depend on the save.
+                crosshair::sync(&a.handle, &next);
                 if store::save_preferences(&a.db, &next).is_ok() {
                     prefs = a.prefs();
-                    crosshair::sync(&a.handle, &prefs);
                     let _ = tauri::Emitter::emit(&a.handle, "prefs", a.preferences_view());
                 }
             }
