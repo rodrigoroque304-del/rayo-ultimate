@@ -11,13 +11,13 @@ pub type Db = Arc<Mutex<Connection>>;
 
 pub const BOOLEAN_SETTINGS: &[&str] = &[
     "motion", "tray", "notifications", "startup", "boost", "boostPriority", "boostBackground", "boostTimer", "boostStandby", "boostPlan", "autoClean", "restorePoint",
-    "transparency", "autoUpdate", "boostServices", "onboarded", "autoDetect", "gameDscp", "crosshair", "crosshairOutline", "crosshairFullscreenOnly",
+    "transparency", "autoUpdate", "boostServices", "onboarded", "autoDetect", "gameDscp", "crosshair", "crosshairOutline", "crosshairFullscreenOnly", "crosshairHideAim",
 ];
 
 /// Whole-number settings and the range each one accepts.
 const NUMBER_SETTINGS: &[(&str, i64, i64)] = &[
     ("crosshairSize", 6, 128), ("crosshairThickness", 1, 8), ("crosshairGap", 0, 24), ("crosshairOpacity", 20, 100),
-    ("crosshairX", -60, 60), ("crosshairY", -60, 60),
+    ("crosshairX", -60, 60), ("crosshairY", -60, 60), ("crosshairToggleKey", 0, 254),
 ];
 
 pub fn defaults() -> Value {
@@ -28,7 +28,7 @@ pub fn defaults() -> Value {
         "transparency": true, "autoUpdate": false, "boostServices": true, "boostTimerMs": 5000, "boostFreeMb": 1024, "onboarded": false,
         "autoDetect": true, "gameDscp": false,
         "crosshair": false, "crosshairStyle": "cross-gap", "crosshairColor": "#00ff66", "crosshairSize": 28, "crosshairThickness": 2,
-        "crosshairGap": 4, "crosshairOpacity": 100, "crosshairOutline": true, "crosshairFullscreenOnly": false, "crosshairX": 0, "crosshairY": 0, "crosshairSlots": []
+        "crosshairGap": 4, "crosshairOpacity": 100, "crosshairOutline": true, "crosshairFullscreenOnly": false, "crosshairX": 0, "crosshairY": 0, "crosshairSlots": [], "crosshairHideAim": false, "crosshairToggleKey": 0
     })
 }
 

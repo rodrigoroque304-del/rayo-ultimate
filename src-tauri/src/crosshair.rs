@@ -22,6 +22,15 @@ static ON: AtomicBool = AtomicBool::new(false);
 static FULLSCREEN_ONLY: AtomicBool = AtomicBool::new(false);
 static OFFSET: Mutex<(i32, i32)> = Mutex::new((0, 0));
 static STARTED: AtomicBool = AtomicBool::new(false);
+static AIMING: AtomicBool = AtomicBool::new(false);
+
+/// Hides the overlay at once while aiming; the keeper brings it back on release.
+pub fn set_aiming(aiming: bool) {
+    let hwnd = HWND.load(Ordering::SeqCst);
+    if AIMING.swap(aiming, Ordering::SeqCst) != aiming && aiming && hwnd != 0 {
+        native::hide_window(hwnd);
+    }
+}
 
 /// The crosshair settings the overlay page draws.
 pub fn config(prefs: &Value) -> Value {
@@ -88,9 +97,9 @@ fn start_keeper() {
         let own = std::process::id();
         let mut shown = false;
         loop {
-            std::thread::sleep(Duration::from_millis(250));
+            std::thread::sleep(Duration::from_millis(80));
             let hwnd = HWND.load(Ordering::SeqCst);
-            if hwnd == 0 || !ON.load(Ordering::SeqCst) {
+            if hwnd == 0 || !ON.load(Ordering::SeqCst) || AIMING.load(Ordering::SeqCst) {
                 shown = false;
                 continue;
             }

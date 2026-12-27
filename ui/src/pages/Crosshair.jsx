@@ -37,10 +37,18 @@ export default function Crosshair() {
   const look = () => Object.fromEntries(LOOK.map((k) => [k, draft[k]]))
   const [listening, setListening] = useState(-1)
   const edit = (i, patch) => set({ crosshairSlots: slots.map((s, j) => (j === i ? { ...s, look: { ...s.look, ...patch } } : s)) }, false)
+  const [code, setCode] = useState('')
+  const share = () => { const c = 'RAYO:' + btoa(JSON.stringify(look())); setCode(c); navigator.clipboard.writeText(c).catch(() => undefined) }
+  const load = () => {
+    try {
+      const data = JSON.parse(atob(code.trim().replace(/^RAYO:/, '')))
+      set({ ...Object.fromEntries(LOOK.filter((k) => k in data).map((k) => [k, data[k]])), crosshair: true })
+    } catch { setCode(t('Código no válido', 'Invalid code')) }
+  }
   // While a slot is listening, the next key or mouse button becomes its key (Esc cancels).
   useEffect(() => {
     if (listening < 0) return
-    const done = (code) => { if (code !== 27) bind(listening, code); setListening(-1) }
+    const done = (code) => { if (code !== 27) { if (listening === 99) set({ crosshairToggleKey: code }); else bind(listening, code) } setListening(-1) }
     const onKey = (e) => { e.preventDefault(); done(e.keyCode) }
     const onMouse = (e) => { e.preventDefault(); done(MOUSE[e.button]) }
     const off = () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('mousedown', onMouse, true) }
@@ -122,6 +130,24 @@ export default function Crosshair() {
             <button className="btn ghost" onClick={() => set({ crosshairSlots: slots.filter((_, j) => j !== i) })}>{t('Borrar', 'Delete')}</button>
           </div>
         ))}
+      </div>
+
+      <div className="card">
+        <h3>{t('Ocultar y compartir', 'Hide and share')}</h3>
+        <div className="settings-row">
+          <span>{t('Ocultar al apuntar (clic derecho)', 'Hide while aiming (right click)')}</span>
+          <input type="checkbox" checked={!!draft.crosshairHideAim} onChange={(e) => set({ crosshairHideAim: e.target.checked })} />
+        </div>
+        <div className="settings-row">
+          <span>{t('Tecla para mostrar u ocultar', 'Show or hide key')}</span>
+          <button className="btn" onClick={() => setListening(99)}>{listening === 99 ? t('Pulsa una tecla…', 'Press a key…') : keyName(draft.crosshairToggleKey ?? 0)}</button>
+          <button className="btn ghost" onClick={() => set({ crosshairToggleKey: 0 })}>{t('Quitar', 'Clear')}</button>
+        </div>
+        <div className="settings-row">
+          <input aria-label={t('Código de mira', 'Crosshair code')} value={code} onChange={(e) => setCode(e.target.value)} placeholder="RAYO:…" />
+          <button className="btn" onClick={share}>{t('Copiar mi mira', 'Copy my crosshair')}</button>
+          <button className="btn primary" onClick={load}>{t('Usar código', 'Use code')}</button>
+        </div>
       </div>
 
       <div className="card">

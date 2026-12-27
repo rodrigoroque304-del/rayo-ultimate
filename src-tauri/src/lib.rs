@@ -1178,27 +1178,40 @@ fn hotkey_loop(a: App) {
                 ticks = 0;
                 prefs = a.prefs();
             }
-            let slots = prefs["crosshairSlots"].as_array().cloned().unwrap_or_default();
-            for slot in slots {
-                let key = slot["key"].as_u64().unwrap_or(0) as usize;
+            // Hide while aiming: VK 2 is the right mouse button.
+            crosshair::set_aiming(prefs["crosshairHideAim"] == true && prefs["crosshair"] == true && native::key_state(2).0);
+            let toggle = prefs["crosshairToggleKey"].as_u64().unwrap_or(0) as usize;
+            let mut keys: Vec<(usize, Option<Value>)> = prefs["crosshairSlots"]
+                .as_array()
+                .map(|slots| slots.iter().map(|s| (s["key"].as_u64().unwrap_or(0) as usize, Some(s["look"].clone()))).collect())
+                .unwrap_or_default();
+            keys.push((toggle, None));
+            for (key, look) in keys {
                 if key == 0 || key > 255 {
                     continue;
                 }
                 let (down, tapped) = native::key_state(key as i32);
                 let pressed = !held[key] && (down || tapped);
                 held[key] = down;
-                let Some(look) = slot["look"].as_object().filter(|_| pressed) else { continue };
-                let mut next = a.prefs();
-                for (k, v) in look {
-                    if k.starts_with("crosshair") && k != "crosshairSlots" {
-                        next[k.as_str()] = v.clone();
-                    }
+                if !pressed {
+                    continue;
                 }
-                next["crosshair"] = json!(true);
-                // Draw it first: the switch must not depend on the save.
-                crosshair::sync(&a.handle, &next);
+                // The full view, not only the stored keys: saving also validates "startup".
+                let mut next = a.preferences_view();
+                match look.as_ref().and_then(|l| l.as_object()) {
+                    Some(look) => {
+                        for (k, v) in look {
+                            if k.starts_with("crosshair") && k != "crosshairSlots" {
+                                next[k.as_str()] = v.clone();
+                            }
+                        }
+                        next["crosshair"] = json!(true);
+                    }
+                    None => next["crosshair"] = json!(next["crosshair"] != true),
+                }
                 if store::save_preferences(&a.db, &next).is_ok() {
                     prefs = a.prefs();
+                    crosshair::sync(&a.handle, &prefs);
                     let _ = tauri::Emitter::emit(&a.handle, "prefs", a.preferences_view());
                 }
             }
