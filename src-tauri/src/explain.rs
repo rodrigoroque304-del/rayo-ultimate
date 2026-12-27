@@ -112,6 +112,15 @@ pub fn of(id: &str) -> Option<Explain> {
         "transparency-off" => (&["fps"],
             "Qué cambia: efectos de transparencia de Windows apagados. Ayuda a: algo menos de trabajo para la GPU y el compositor; útil en gráficas integradas. En contra: barra de tareas y menús opacos.",
             "What it changes: Windows transparency effects off. Helps: a little less work for the GPU and compositor; useful on integrated graphics. Cost: opaque taskbar and menus."),
+        "sticky-keys-off" => (&["smooth"],
+            "Qué cambia: apaga los atajos de teclas especiales, teclas de alternancia y filtro. Ayuda a: que no salga una ventana en plena partida al pulsar Shift. En contra: esos atajos de accesibilidad dejan de activarse.",
+            "What it changes: turns off the Sticky, Toggle and Filter Keys shortcuts. Helps: no pop-up mid-match. Cost: those accessibility shortcuts stop working."),
+        "suggested-apps-off" => (&["smooth"],
+            "Qué cambia: impide que Windows instale apps promocionadas y muestre sugerencias. Ayuda a: menos descargas y avisos de fondo; casi no cambia los FPS. En contra: no verás recomendaciones de Windows.",
+            "What it changes: stops Windows installing promoted apps and showing suggestions. Helps: fewer background downloads; little FPS effect. Cost: no Windows recommendations."),
+        "bing-search-off" => (&["smooth"],
+            "Qué cambia: el menú Inicio deja de buscar en internet. Ayuda a: búsquedas más ligeras y sin resultados web; no sube los FPS. En contra: para buscar en internet hay que abrir el navegador.",
+            "What it changes: Start no longer searches the web. Helps: lighter searches without web results; no FPS gain. Cost: use a browser to search online."),
         _ => return None,
     };
     Some(Explain { effects, es, en })

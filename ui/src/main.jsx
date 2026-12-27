@@ -27,7 +27,7 @@ const PAGES = [
   ['gaming', 'Juegos', 'Games', Gaming],
   ['fps', 'FPS', 'FPS', Fps],
   ['crosshair', 'Mira', 'Crosshair', Crosshair],
-  ['network', 'Red', 'Network', Network],
+  ['network', 'Ping', 'Ping', Network],
   ['cleaner', 'Limpieza', 'Cleanup', Cleaner],
   ['memory', 'Memoria', 'Memory', Memory],
   ['startup', 'Inicio', 'Startup', Startup],

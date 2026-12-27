@@ -123,3 +123,25 @@ pub fn dns_ops(servers: &[&str]) -> Res<Vec<Value>> {
         .map(|a| json!({ "kind": "dns", "index": a["index"], "guid": a["guid"].as_str().unwrap_or("").to_lowercase(), "name": a["name"], "servers": servers }))
         .collect())
 }
+
+/// Time to open a TCP connection to well-known servers, 8 times each. `null` means it failed.
+pub fn ping_internet() -> Res<Value> {
+    use std::net::{TcpStream, ToSocketAddrs};
+    use std::time::{Duration, Instant};
+    let targets = [("Cloudflare", "1.1.1.1:443"), ("Google", "8.8.8.8:443"), ("Epic Games", "epicgames.com:443"), ("Riot Games", "riotgames.com:443")];
+    let rows: Vec<Value> = targets
+        .iter()
+        .map(|(name, host)| {
+            // Resolve once, so DNS time is not counted as ping.
+            let address = host.to_socket_addrs().ok().and_then(|mut all| all.find(|a| a.is_ipv4()));
+            let times: Vec<Option<f64>> = (0..8)
+                .map(|_| {
+                    let start = Instant::now();
+                    address.and_then(|a| TcpStream::connect_timeout(&a, Duration::from_millis(1500)).ok()).map(|_| start.elapsed().as_secs_f64() * 1000.0)
+                })
+                .collect();
+            json!({ "name": name, "times": times })
+        })
+        .collect();
+    Ok(json!(rows))
+}

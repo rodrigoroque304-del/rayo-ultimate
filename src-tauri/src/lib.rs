@@ -522,6 +522,11 @@ async fn gateway() -> Res<Value> {
 }
 
 #[tauri::command]
+async fn ping_internet() -> Res<Value> {
+    blocking(network::ping_internet).await
+}
+
+#[tauri::command]
 async fn dns_benchmark() -> Res<Value> {
     blocking(network::benchmark_dns).await
 }
@@ -1331,7 +1336,7 @@ pub fn run() {
             }
         })
         .invoke_handler({
-            let handler: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![license_status, activate, 
+            let handler: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![license_status, activate, ping_internet, 
             preferences, save_preferences, snapshot, hardware, processes, drivers, device_issues, export_report,
             tweaks, apply_tweaks, restore_tweak, restore_all, clean_scan, clean, startup_list, startup_toggle,
             gateway, dns_benchmark, dns_apply, memory, purge_standby, games_list, add_game, detect_games,

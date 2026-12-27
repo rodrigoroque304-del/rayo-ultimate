@@ -15,6 +15,24 @@ export default function Network() {
   const avg = latency.length ? latency.reduce((a, b) => a + b, 0) / latency.length : null
   const jitter = latency.length > 1 ? latency.slice(1).reduce((a, v, i) => a + Math.abs(v - latency[i]), 0) / (latency.length - 1) : null
 
+  const [net, setNet] = useState()
+  const stats = (times) => {
+    const ok = times.filter((v) => v != null)
+    const avg = ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : null
+    const jit = ok.length > 1 ? ok.slice(1).reduce((a, v, i) => a + Math.abs(v - ok[i]), 0) / (ok.length - 1) : 0
+    return { avg, jit, lost: times.length - ok.length }
+  }
+  const verdict = () => {
+    if (lost > 0 || (jitter ?? 0) > 5) return t('La conexión con tu router es inestable: prueba con cable o acércate al Wi-Fi.', 'The link to your router is unstable: try a cable or move closer to the Wi-Fi.')
+    const rows = net.map((r) => stats(r.times))
+    if (rows.filter((r) => r.lost > 0 || r.jit > 15).length >= 2) return t('Tu router responde bien pero internet varía: cierra descargas o habla con tu proveedor.', 'Your router is fine but the internet varies: stop downloads or contact your provider.')
+    return t('Conexión estable en esta prueba.', 'Stable connection in this test.')
+  }
+  async function runPing() {
+    setBusy('ping')
+    try { gateway.reload(); setNet(await call('ping_internet')) } catch (e) { toast(errorText(e, t), 'bad') } finally { setBusy('') }
+  }
+
   async function runBench() {
     setBusy('bench')
     try { setBench(await call('dns_benchmark')) } catch (e) { toast(errorText(e, t), 'bad') } finally { setBusy('') }
@@ -33,13 +51,33 @@ export default function Network() {
 
   return (
     <div className="page">
-      <PageHead title={t('Red', 'Network')} text={t('Latencia con tu router y los DNS más rápidos desde tu conexión. Esto mide cómo se conectan juegos, launchers y webs, no el ping dentro de la partida.', 'Latency to your router and the fastest DNS from your connection. This measures how games, launchers and sites connect, not in-match ping.')} />
+      <PageHead title={'Ping'} text={t('Latencia con tu router y los DNS más rápidos desde tu conexión. Esto mide cómo se conectan juegos, launchers y webs, no el ping dentro de la partida.', 'Latency to your router and the fastest DNS from your connection. This measures how games, launchers and sites connect, not in-match ping.')} />
 
       <div className="grid four">
         <div className="card metric"><span className="label">{t('Router', 'Router')}</span><div className="num" style={{ fontSize: 20 }}>{gateway.loading ? '…' : gateway.data?.gateway ?? '—'}</div></div>
         <div className="card metric"><span className="label">{t('Latencia media', 'Average latency')}</span><div className="num">{avg == null ? '—' : avg.toFixed(1)}<small>ms</small></div></div>
         <div className="card metric"><span className="label">Jitter</span><div className="num">{jitter == null ? '—' : jitter.toFixed(1)}<small>ms</small></div></div>
         <div className="card metric"><span className="label">{t('Paquetes perdidos', 'Packet loss')}</span><div className="num">{gateway.data ? lost : '—'}<small>/ {gateway.data?.sent ?? 8}</small></div></div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <h3>{t('Ping y estabilidad', 'Ping and stability')}</h3>
+            <p className="sub">{t('Mide el tiempo de conexión a servidores conocidos. No es el ping dentro de la partida.', 'Times connections to well-known servers. It is not your in-match ping.')}</p>
+          </div>
+          <button className="btn primary" disabled={!!busy} onClick={runPing}>{busy === 'ping' ? <Spinner /> : t('Medir ping', 'Test ping')}</button>
+        </div>
+        {net?.map((r) => {
+          const s = stats(r.times)
+          return (
+            <div className="settings-row" key={r.name}>
+              <strong>{r.name}</strong>
+              <span className="mono">{s.avg == null ? '—' : s.avg.toFixed(0) + ' ms'} · jitter {s.jit.toFixed(0)} ms · {t('fallos', 'failed')} {s.lost}/8</span>
+            </div>
+          )
+        })}
+        {net && !gateway.loading && <p>{verdict()}</p>}
       </div>
 
       <div className="card">
