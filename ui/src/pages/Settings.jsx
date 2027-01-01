@@ -119,19 +119,17 @@ export default function Settings() {
         </div>
       </div>
 
-      <Updates />
-
+      
       <div className="card about">
         <img src="/logo.svg" alt="" />
         <div style={{ flex: 1 }}>
           <h3 className="metal" style={{ fontSize: 18 }}>Rayo Ultimate {prefs.version}</h3>
-          <p className="sub">{t('De Lxyf · basado en Bear Performance de Saayk (MIT)', 'By Lxyf · based on Bear Performance by Saayk (MIT)')}</p>
-          <p className="sub">{t('Software libre bajo licencia MIT. Sin cuentas, sin publicidad de terceros y sin telemetría.', 'Free software under the MIT license. No accounts, no third-party ads and no telemetry.')}</p>
+          <p className="sub">Lxyf · Rayo</p>
         </div>
         <div className="row">
           <button className="btn ghost" onClick={showWelcome}><Icon name="sparkle" />{t('Repetir bienvenida', 'Replay welcome')}</button>
-          <button className="btn" onClick={() => openLink('github')}><Icon name="star" />{t('Apoyar en GitHub', 'Support on GitHub')}</button>
-          <button className="btn primary" onClick={() => openLink('discord')}><Icon name="discord" />{t('Únete al Discord', 'Join the Discord')}</button>
+          <button className="btn" onClick={() => openLink('instagram')}><Icon name="star" />Instagram</button>
+          <button className="btn primary" onClick={() => openLink('discord')}><Icon name="discord" />{'Discord'}</button>
         </div>
       </div>
     </div>

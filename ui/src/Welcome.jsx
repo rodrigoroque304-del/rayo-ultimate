@@ -113,7 +113,7 @@ export default function Welcome({ onClose }) {
           <>
             <img className="welcome-logo" src="/logo.svg" alt="" />
             <h1 className="metal">{t('Bienvenido a Rayo Ultimate', 'Welcome to Rayo Ultimate')}</h1>
-            <p className="sub">{t('De Lxyf · basado en Bear Performance de Saayk (MIT)', 'By Lxyf · based on Bear Performance by Saayk (MIT)')}</p>
+            <p className="sub">Lxyf · Rayo</p>
             <p>{t('En un minuto dejamos tu PC listo para jugar. Todo lo que cambiemos se puede deshacer.', "In a minute we'll get your PC ready to play. Everything we change can be undone.")}</p>
             <div className="lang">
               {[['es', 'Español'], ['en', 'English']].map(([code, name]) => (

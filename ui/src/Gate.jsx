@@ -20,6 +20,10 @@ export default function Gate({ children }) {
         <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="Pega aquí tu clave" />
         {error && <p>{error}</p>}
         <button className="btn primary" onClick={activate}>Activar</button>
+        <div className="row">
+          <button className="btn" onClick={() => call('open_link', { name: 'discord' })}>Discord</button>
+          <button className="btn" onClick={() => call('open_link', { name: 'instagram' })}>Instagram</button>
+        </div>
         <button className="btn ghost" onClick={() => windowAction('close')}>Cerrar</button>
       </div>
     </div>

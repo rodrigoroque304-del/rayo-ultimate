@@ -28,6 +28,7 @@ const PAGES = [
   ['fps', 'FPS', 'FPS', Fps],
   ['crosshair', 'Mira', 'Crosshair', Crosshair],
   ['network', 'Ping', 'Ping', Network],
+  ['boost', 'GPU y FPS', 'GPU & FPS', GpuPage],
   ['cleaner', 'Limpieza', 'Cleanup', Cleaner],
   ['memory', 'Memoria', 'Memory', Memory],
   ['startup', 'Inicio', 'Startup', Startup],
@@ -37,6 +38,14 @@ const PAGES = [
 ]
 const SETTINGS = ['settings', 'Ajustes', 'Settings', Settings]
 const ALL = [...PAGES, SETTINGS]
+// Five areas; each one opens its first section and lists the rest underneath.
+const GROUPS = [
+  ['Inicio', 'Home', ['overview', 'system']],
+  ['Rendimiento', 'Performance', ['optimize', 'profiles', 'gaming', 'fps', 'boost', 'network']],
+  ['Mira', 'Crosshair', ['crosshair']],
+  ['Mantenimiento', 'Maintenance', ['cleaner', 'memory', 'startup', 'processes', 'restore']],
+  ['Ajustes', 'Settings', ['settings']],
+]
 
 const DEFAULTS = { language: 'es', interval: 1500, motion: true, tray: false, notifications: true, startup: false, boost: false, boostPriority: true, boostBackground: true, boostTimer: true, boostStandby: true, boostPlan: true, boostServices: true, boostTimerMs: 5000, boostFreeMb: 1024, autoClean: false, restorePoint: true, transparency: true, autoUpdate: true, onboarded: true, autoDetect: true, gameDscp: false, crosshair: false, crosshairStyle: 'cross-gap', crosshairColor: '#00ff66', crosshairSize: 28, crosshairThickness: 2, crosshairGap: 4, crosshairOpacity: 100, crosshairOutline: true, crosshairFullscreenOnly: false, crosshairX: 0, crosshairY: 0, version: '', admin: null, effects: false }
 
@@ -58,12 +67,18 @@ function Tabs({ page, setPage, t, openLink }) {
       <Icon name={id} /><span>{t(es, en)}</span>
     </button>
   )
+  const group = GROUPS.find((g) => g[2].includes(page)) ?? GROUPS[0]
+  const byId = (id) => ALL.find((p) => p[0] === id)
   return (
-    <nav className="tabs" ref={bar} aria-label={t('Secciones', 'Sections')}>
-      {pill && <span className="tab-indicator" style={{ height: pill.h, transform: `translateY(${pill.y}px)` }} />}
-      {PAGES.map(tab)}
-      <span className="tab-spacer" />
-      {tab(SETTINGS)}
+    <nav className="nav2" ref={bar} aria-label={t('Secciones', 'Sections')}>
+      <div className="tabs">
+        {GROUPS.map(([es, en, ids]) => (
+          <button key={es} className="tab" aria-current={group[0] === es ? 'page' : undefined} onClick={() => setPage(ids[0])}>
+            <Icon name={ids[0]} /><span>{t(es, en)}</span>
+          </button>
+        ))}
+      </div>
+      {group[2].length > 1 && <div className="subtabs">{group[2].map((id) => tab(byId(id)))}</div>}
     </nav>
   )
 }
@@ -209,7 +224,8 @@ function App() {
           <span className={'dot' + (prefs.boost ? ' on' : '')} />
           <span>{prefs.boost ? t('Game Boost activo', 'Game Boost on') : t('Game Boost apagado', 'Game Boost off')}</span>
           <span className="grow" />
-          <span><b>Rayo Ultimate</b> v{prefs.version} · de <b>Lxyf</b> · {t('basado en Bear Performance de Saayk', 'based on Bear Performance by Saayk')}</span>
+          <span><b>Rayo Ultimate</b> v{prefs.version} · <b>Lxyf / Rayo</b></span>
+          <button className="link heart" onClick={() => openLink('instagram')}><Icon name="star" />Instagram</button>
           <button className="link discord" title="lxyf._46405" onClick={() => openLink('discord')}><Icon name="discord" />{t('Soporte aquí', 'Support here')}</button>
         </footer>
         {welcome && <Welcome onClose={() => setWelcome(false)} />}
@@ -219,6 +235,7 @@ function App() {
 }
 
 import Gate from './Gate.jsx'
+import GpuPage from './pages/Gpu.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

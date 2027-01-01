@@ -31,12 +31,13 @@
     }
   },
   "bundle": {
+    "resources": { "../LICENSE": "LICENSE", "assets/npi/": "npi/" },
     "active": true,
     "targets": [
       "nsis"
     ],
-    "publisher": "Bear Client",
-    "copyright": "© 2026 Bear Client · developed by Saayk · MIT",
+    "publisher": "Lxyf",
+    "copyright": "© 2026 Lxyf · based on Bear Performance © Bear Client / Saayk · MIT",
     "category": "Utility",
     "shortDescription": "Windows optimization for gaming",
     "icon": [

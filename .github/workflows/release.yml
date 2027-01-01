@@ -15,6 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # NVIDIA Profile Inspector (MIT, by Orbmu2k): official release, pinned, shipped with its license.
+      - name: Bundle NVIDIA Profile Inspector
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release download v3.0.2.1 -R Orbmu2k/nvidiaProfileInspector -p '*.zip' -D npi-download
+          mkdir -p src-tauri/assets/npi
+          unzip -o npi-download/*.zip -d src-tauri/assets/npi
+          curl -fsSL https://raw.githubusercontent.com/Orbmu2k/nvidiaProfileInspector/v3.0.2.1/LICENSE -o src-tauri/assets/npi/LICENSE-nvidiaProfileInspector.txt
+          test -f src-tauri/assets/npi/nvidiaProfileInspector.exe
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -43,8 +43,7 @@ const TASK: &str = "Rayo Ultimate";
 const OLD_TASKS: &[&str] = &[];
 const LINKS: &[(&str, &str)] = &[
     ("discord", "https://discord.com/users/1286848261868752897"),
-    ("github", "https://github.com/Saayk/bear-performance"),
-    ("releases", "https://github.com/Saayk/bear-performance/releases"),
+    ("instagram", "https://www.instagram.com/optirayo"),
 ];
 
 #[derive(Clone)]
@@ -1219,6 +1218,52 @@ fn hotkey_loop(a: App) {
     });
 }
 
+/// Writes one of the bundled profiles or scripts to the Downloads folder.
+#[tauri::command]
+fn export_file(name: String) -> Res<String> {
+    let (body, utf16): (&str, bool) = match name.as_str() {
+        "Rayo-Competitivo.nip" => (include_str!("../assets/competitivo.nip"), true),
+        "Rayo-Equilibrado.nip" => (include_str!("../assets/equilibrado.nip"), true),
+        "Rayo-PuntoRestauracion.bat" => (include_str!("../assets/restore.bat"), false),
+        "Rayo-RepararWindows.bat" => (include_str!("../assets/repair.bat"), false),
+        "Rayo-ReiniciarRed.bat" => (include_str!("../assets/net.bat"), false),
+        _ => return Err("unknown-file".into()),
+    };
+    // .nip files declare UTF-16, so they are written as UTF-16 with a byte order mark.
+    let bytes: Vec<u8> = if utf16 {
+        std::iter::once(0xFEFFu16).chain(body.encode_utf16()).flat_map(u16::to_le_bytes).collect()
+    } else {
+        body.replace('\n', "\r\n").into_bytes()
+    };
+    let path = std::path::PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()).join("Downloads").join(&name);
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+/// Runs the bundled NVIDIA Profile Inspector: opens it, or backs up the current profiles and imports one of ours.
+#[tauri::command]
+async fn nvidia_inspector(app: tauri::AppHandle, profile: Option<String>) -> Res<()> {
+    use tauri::Manager;
+    let dir = app.path().resource_dir().map_err(|e| e.to_string())?.join("npi");
+    let exe = dir.join("nvidiaProfileInspector.exe");
+    let run = |args: &[&std::ffi::OsStr]| std::process::Command::new(&exe).current_dir(&dir).args(args).spawn().map_err(|e| e.to_string());
+    let Some(profile) = profile else { return run(&[]).map(|_| ()) };
+    let body = match profile.as_str() {
+        "competitivo" => include_str!("../assets/competitivo.nip"),
+        "equilibrado" => include_str!("../assets/equilibrado.nip"),
+        _ => return Err("unknown-file".into()),
+    };
+    // Backup first: it is written next to the program, one file per run.
+    let status = run(&["-exportCustomized".as_ref()])?.wait().map_err(|e| e.to_string())?;
+    if !status.success() {
+        return Err("backup-failed".into());
+    }
+    let file = dir.join("rayo.nip");
+    let bytes: Vec<u8> = std::iter::once(0xFEFFu16).chain(body.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+    std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
+    run(&["-silentImport".as_ref(), file.as_os_str()]).map(|_| ())
+}
+
 fn pc_code() -> String {
     let id = sys::reg::get("HKLM\\SOFTWARE\\Microsoft\\Cryptography", "MachineGuid").ok();
     license::code_from(id.as_ref().and_then(|v| v["value"].as_str()).unwrap_or("unknown"))
@@ -1349,7 +1394,7 @@ pub fn run() {
             }
         })
         .invoke_handler({
-            let handler: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![license_status, activate, ping_internet, 
+            let handler: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![license_status, activate, nvidia_inspector, export_file, ping_internet, 
             preferences, save_preferences, snapshot, hardware, processes, drivers, device_issues, export_report,
             tweaks, apply_tweaks, restore_tweak, restore_all, clean_scan, clean, startup_list, startup_toggle,
             gateway, dns_benchmark, dns_apply, memory, purge_standby, games_list, add_game, detect_games,
@@ -1357,7 +1402,7 @@ pub fn run() {
             update_status, open_link, fps_live, fps_measure, fps_compare, fps_history, fps_clear, relaunch_admin, quit_app, shutdown_app, add_game_folder, add_game_paths, running_apps, analyze_pc, pc_profile, profiles_list, apply_profile, restore_profile, open_source
         ]);
             move |invoke: tauri::ipc::Invoke| {
-                let open = matches!(invoke.message.command(), "license_status" | "activate" | "preferences");
+                let open = matches!(invoke.message.command(), "license_status" | "activate" | "preferences" | "open_link");
                 if !open && !activated() {
                     invoke.resolver.reject("not-activated");
                     return true;

@@ -449,3 +449,58 @@ html.no-motion .welcome, html.no-motion .welcome-card, html.no-motion .tour-card
 .gate .card { width: min(520px, 92vw); display: grid; gap: 12px; }
 .gate input { padding: 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--glass); }
 .gate code { font-size: 20px; letter-spacing: 2px; user-select: all; }
+
+/* Rayo look: deep blue glow, lit cards, yellow to blue accents. */
+body { background: radial-gradient(900px 500px at 85% -10%, rgba(0,163,255,.20), transparent), radial-gradient(700px 500px at -10% 110%, rgba(250,204,21,.10), transparent), var(--bg); }
+.card { border-color: rgba(0,163,255,.22); box-shadow: 0 10px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05); transition: border-color .2s, transform .2s; }
+.card:hover { border-color: rgba(0,163,255,.55); transform: translateY(-1px); }
+.page h1 { background: linear-gradient(90deg, #facc15, #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.chip { padding: 3px 10px; border-radius: 99px; font-size: 11px; border: 1px solid currentColor; color: #38bdf8; }
+.chip.FPS { color: #facc15; }
+.chip.Fluidez { color: #34d399; }
+
+/* ===== Rayo "Velocity": top navigation, electric palette, cut corners, motion. ===== */
+:root { --bg: #070a1c; --glass: rgba(90,130,255,.07); --glass-2: rgba(90,130,255,.13); --glass-3: rgba(90,130,255,.2); --line: rgba(110,150,255,.18); --line-2: rgba(110,150,255,.32); --muted: #a9b6da; --faint: #6f7da8;
+  --metal: linear-gradient(110deg, #00e0ff 0%, #2f7bff 55%, #7a4dff 100%); --metal-text: linear-gradient(100deg, #ffffff 30%, #7fe9ff 100%); --radius: 6px;
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --speed: "Bahnschrift SemiBold Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif; }
+.shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; position: relative; isolation: isolate; background: radial-gradient(900px 500px at 100% 0, rgba(122,77,255,.28), transparent 70%), radial-gradient(800px 500px at 0 100%, rgba(0,224,255,.18), transparent 70%), var(--bg); }
+.shell::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 130px, rgba(0,224,255,.07) 130px 132px); animation: flow 9s linear infinite; }
+@keyframes flow { to { background-position: 420px 0; } }
+.brand strong { font-family: var(--speed); font-style: italic; text-transform: uppercase; font-size: 19px; letter-spacing: 1.5px; }
+.tabs { flex-direction: row; flex-wrap: wrap; width: auto; gap: 4px; padding: 4px 14px 10px; overflow: visible; border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #facc15, #00e0ff 40%, #7a4dff) 1; }
+.tab { flex: 1 1 62px; flex-direction: column; justify-content: center; gap: 4px; height: 54px; padding: 0 4px; font: 600 12px var(--speed); letter-spacing: .6px; text-transform: uppercase; transform: skewX(-8deg); border-radius: 4px; }
+.tab > * { transform: skewX(8deg); }
+.tab[aria-current="page"], .tab[aria-current="page"]:hover { background: linear-gradient(135deg, #ffe25a, #facc15 55%, #ff9f1c); color: #0a0d1f; box-shadow: 0 6px 24px rgba(250,204,21,.4); }
+.tab-indicator, .tab-spacer, .side-promo { display: none; }
+.content { padding: 26px 32px 36px; }
+.page h1, .page-head h2 { font-family: var(--speed); font-style: italic; text-transform: uppercase; font-size: 42px; letter-spacing: .5px; line-height: 1; }
+.page h1::after, .page-head h2::after { content: ""; display: block; width: 96px; height: 5px; margin-top: 8px; background: linear-gradient(90deg, #facc15, #00e0ff); transform: skewX(-35deg); }
+.card { clip-path: var(--cut); border: 1px solid var(--line-2); background: linear-gradient(140deg, rgba(47,123,255,.16), rgba(12,16,42,.85) 45%); box-shadow: inset 3px 0 0 #00e0ff; }
+.card h3 { font-family: var(--speed); text-transform: uppercase; letter-spacing: .8px; font-size: 17px; }
+.card:hover { border-color: #00e0ff; }
+.btn { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-inline: 20px; border-radius: 0; font-family: var(--speed); text-transform: uppercase; letter-spacing: .8px; }
+.footer { border-top: 1px solid var(--line-2); background: rgba(5,8,24,.7); }
+@media (max-width: 1060px) { .tab { height: 46px; } .tab span { display: block; font-size: 10.5px; } .tab { flex-basis: 70px; } }
+@media (prefers-reduced-motion: reduce) { .shell::before { animation: none; } }
+
+/* Cleaner: two-level menu, no background lines, flatter cards, more air. */
+.shell::before { display: none; }
+.shell { background: radial-gradient(900px 420px at 100% 0, rgba(122,77,255,.14), transparent 70%), var(--bg); }
+.nav2 { border-bottom: 1px solid var(--line); }
+.nav2 .tabs { justify-content: center; gap: 10px; padding: 4px 16px 10px; border: 0; }
+.nav2 .tab { flex: 0 0 auto; flex-direction: row; gap: 9px; height: 40px; padding: 0 20px; font-size: 14px; transform: none; border-radius: 99px; }
+.nav2 .tab > * { transform: none; }
+.nav2 .tab[aria-current="page"] { box-shadow: none; }
+.subtabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 0 16px 8px; }
+.subtabs .tab { height: 30px; font-size: 12.5px; text-transform: none; }
+.subtabs .tab svg { display: none; }
+.subtabs .tab[aria-current="page"], .subtabs .tab[aria-current="page"]:hover { background: transparent; color: #00e0ff; box-shadow: inset 0 -2px 0 #00e0ff; border-radius: 0; }
+.content { padding: 34px 48px 48px; }
+.page { max-width: 940px; gap: 28px; }
+.page h1, .page-head h2 { font-size: 32px; font-style: normal; }
+.page h1::after, .page-head h2::after { width: 48px; height: 3px; }
+.card { clip-path: none; border: 1px solid var(--line); border-radius: 16px; background: rgba(18,24,58,.62); box-shadow: none; padding: 24px; }
+.card:hover { transform: none; border-color: var(--line-2); }
+.btn { clip-path: none; border-radius: 10px; text-transform: none; font-family: inherit; letter-spacing: 0; }
