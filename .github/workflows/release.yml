@@ -17,16 +17,17 @@ jobs:
 
       # NVIDIA Profile Inspector (MIT, by Orbmu2k): official release, pinned, shipped with its license.
       - name: Bundle NVIDIA Profile Inspector
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
         run: |
-          set -e
-          gh release download v3.0.2.1 -R Orbmu2k/nvidiaProfileInspector -p '*.zip' -D npi-download
-          mkdir -p src-tauri/assets/npi
-          unzip -o npi-download/*.zip -d src-tauri/assets/npi
-          curl -fsSL https://raw.githubusercontent.com/Orbmu2k/nvidiaProfileInspector/v3.0.2.1/LICENSE -o src-tauri/assets/npi/LICENSE-nvidiaProfileInspector.txt
-          test -f src-tauri/assets/npi/nvidiaProfileInspector.exe
+          $ErrorActionPreference = 'Stop'
+          $repo = 'Orbmu2k/nvidiaProfileInspector'
+          $headers = @{ Authorization = "Bearer ${{ github.token }}" }
+          $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/tags/v3.0.2.1" -Headers $headers
+          $asset = $release.assets | Where-Object name -like '*.zip' | Select-Object -First 1
+          Invoke-WebRequest $asset.browser_download_url -OutFile npi.zip
+          Expand-Archive npi.zip -DestinationPath src-tauri/assets/npi -Force
+          Invoke-WebRequest "https://raw.githubusercontent.com/$repo/v3.0.2.1/LICENSE" -OutFile src-tauri/assets/npi/LICENSE-nvidiaProfileInspector.txt
+          if (-not (Test-Path src-tauri/assets/npi/nvidiaProfileInspector.exe)) { Get-ChildItem -Recurse src-tauri/assets/npi; throw 'nvidiaProfileInspector.exe not found' }
 
       - uses: actions/setup-node@v4
         with:
